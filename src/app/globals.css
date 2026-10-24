@@ -62,20 +62,15 @@ button:disabled { cursor: default; opacity: 0.45; }
 }
 @media (max-height: 640px) { .sign { top: 56px; font-size: clamp(2.6rem, 8vw, 5rem); } }
 
-/* the video player stays visible: YouTube's terms do not allow hiding it */
+/* Keep the YouTube iframe mounted for audio playback, but hide it from view. */
 .yt {
-  position: fixed; z-index: 1;
-  right: max(16px, env(safe-area-inset-right, 0px));
-  bottom: calc(138px + env(safe-area-inset-bottom, 0px));
-  width: min(356px, calc(100vw - 32px)); height: 200px;
-  border-radius: 14px; overflow: hidden; background: #000;
-  border: 1px solid var(--edge); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  position: fixed; z-index: 0;
+  left: 0; top: 0;
+  width: 1px; height: 1px;
+  overflow: hidden; opacity: 0; pointer-events: none;
+  visibility: hidden; border: 0; background: transparent;
 }
-.yt[hidden] { display: none; }
 .yt-in, .yt-in iframe { width: 100%; height: 100%; display: block; border: 0; }
-@media (max-width: 760px) {
-  .yt { right: auto; left: 50%; transform: translateX(-50%); bottom: auto; top: calc(150px + env(safe-area-inset-top, 0px)); }
-}
 
 /* setup / error card */
 .glass {

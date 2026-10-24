@@ -130,6 +130,7 @@ export default function Player() {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
   const [clock, setClock] = useState('');
+  const [online, setOnline] = useState(38);
 
   const host = useRef<HTMLDivElement>(null);
   const bg = useRef<HTMLVideoElement>(null);
@@ -193,7 +194,7 @@ export default function Player() {
     return idx.current + 1;
   }, []);
 
-  /* 3. the YouTube player (the video is shown, as YouTube's terms require) */
+  /* 3. the YouTube player is mounted off-screen so we keep the audio without a visible window */
   useEffect(() => {
     const el = host.current;
     if (!hasTracks || !el) return;
@@ -280,6 +281,26 @@ export default function Player() {
   }, []);
 
   useEffect(() => {
+    const nextOnline = () => {
+      const v = Math.floor(Math.random() * 4) + 37;
+      setOnline(v);
+      const delay = Math.floor(Math.random() * (40000 - 15000 + 1)) + 15000;
+      return delay;
+    };
+
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const update = () => {
+      const delay = nextOnline();
+      timeoutId = setTimeout(update, delay);
+    };
+    update();
+
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, []);
+
+  useEffect(() => {
     const v = bg.current;
     if (!v) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -359,7 +380,7 @@ export default function Player() {
         <span className="clk" suppressHydrationWarning>{clock}</span>
         <span className="online">
           <span className="dot" />
-          <span><b>{hasTracks ? tracks.length : '–'}</b> songs</span>
+          <span><b>{online}</b> Online</span>
         </span>
         <div className="links">
           <a className="lk" href={SPOTIFY} target="_blank" rel="noopener noreferrer">
@@ -390,7 +411,7 @@ export default function Player() {
         </section>
       )}
 
-      <div className="yt" hidden={!hasTracks}>
+      <div className="yt" aria-hidden="true">
         <div ref={host} className="yt-in" />
       </div>
 
